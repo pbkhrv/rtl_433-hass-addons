@@ -33,6 +33,8 @@
     "discovery_prefix": "str",
     "discovery_interval": "int",
     "force_update": "bool",
+    "expire_after": "int(0,)?",
+    "other_args": "str?",
     "log_level": "list(default|quiet|debug)"
   },
   "services": ["mqtt:want"]

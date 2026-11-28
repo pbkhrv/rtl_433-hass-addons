@@ -106,6 +106,8 @@ The following options apply to all broker configurations:
 * `discovery_prefix`: MQTT topic prefix where Home Assistant is [looking for discovery information](https://www.home-assistant.io/docs/mqtt/discovery/#discovery_prefix). Default is "homeassistant".
 * `discovery_interval`: how often to publish discovery information, in seconds. Default is 600.
 * `force_update`: Use `force_update` flag in discovery configuration. See details [here](https://www.home-assistant.io/integrations/sensor.mqtt/#force_update).
+* `expire_after`: Optional. Number of seconds without an update after which Home Assistant marks a sensor as unavailable. See details [here](https://www.home-assistant.io/integrations/sensor.mqtt/#expire_after). Leave it unset or set it to 0 to never expire, which is the default. Pick a value well above how often your sensors transmit, since a few missed transmissions are normal.
+* `other_args`: Optional. Extra command line arguments passed as-is to `rtl_433_mqtt_hass.py`, for options this addon does not expose directly. Run `rtl_433_mqtt_hass.py --help` for the list.
 
 ## Stand-alone Autodiscovery in Docker
 
@@ -134,5 +136,6 @@ services:
       # - DISCOVERY_PREFIX=homeassistant
       # - DISCOVERY_INTERVAL=600
       # - LOG_LEVEL=debug
+      # - EXPIRE_AFTER=900
       # - OTHER_ARGS=--retain
 ```
