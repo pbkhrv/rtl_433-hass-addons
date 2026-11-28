@@ -8,6 +8,11 @@ if [ ! -z ${MQTT_HOST+x} ]; then
   DISCOVERY_INTERVAL="${DISCOVERY_INTERVAL:-600}"
   OTHER_ARGS="${OTHER_ARGS-}"
 
+  EXPIRE_AFTER="${EXPIRE_AFTER-}"
+  if [ -n "$EXPIRE_AFTER" ] && [ "$EXPIRE_AFTER" != "0" ]; then
+    OTHER_ARGS="${OTHER_ARGS} --expire-after ${EXPIRE_AFTER}"
+  fi
+
   LOG_LEVEL="${LOG_LEVEL-}"
   if [[ $LOG_LEVEL == "quiet" ]]; then
     OTHER_ARGS="${OTHER_ARGS} --quiet"
@@ -46,6 +51,14 @@ else
   if [ ! -z $DEVICE_TOPIC_SUFFIX ]; then
     OTHER_ARGS="${OTHER_ARGS} -T ${DEVICE_TOPIC_SUFFIX}"
   fi
+  # Mark sensors unavailable in Home Assistant when no update arrives within
+  # this many seconds. Unset or 0 keeps the default of never expiring.
+  if bashio::config.has_value "expire_after"; then
+    EXPIRE_AFTER=$(bashio::config "expire_after")
+    if [ "$EXPIRE_AFTER" != "0" ]; then
+      OTHER_ARGS="${OTHER_ARGS} --expire-after ${EXPIRE_AFTER}"
+    fi
+  fi
 
   LOG_LEVEL=$(bashio::config "log_level")
   if [[ $LOG_LEVEL == "quiet" ]]; then
@@ -53,6 +66,12 @@ else
   fi
   if [[ $LOG_LEVEL == "debug" ]]; then
     OTHER_ARGS="${OTHER_ARGS} --debug"
+  fi
+
+  # Extra arguments passed as-is to rtl_433_mqtt_hass.py, for options this
+  # addon does not expose directly.
+  if bashio::config.has_value "other_args"; then
+    OTHER_ARGS="${OTHER_ARGS} $(bashio::config "other_args")"
   fi
 fi
 
