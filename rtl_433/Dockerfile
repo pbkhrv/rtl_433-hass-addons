@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.21
+ARG BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.25
 FROM $BUILD_FROM as builder
 MAINTAINER pbkhrv@pm.me
 
@@ -40,7 +40,8 @@ RUN git clone https://github.com/pothosware/SoapyHackRF.git
 WORKDIR SoapyHackRF
 RUN git checkout 6c0c33f0aa44c3080674e6bca0273184d3e9eb44
 WORKDIR build
-RUN cmake ..
+# CMake 4 refuses projects that only ask for a version below 3.5.
+RUN cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..
 RUN make -j4
 RUN make install
 
